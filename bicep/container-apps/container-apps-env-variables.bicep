@@ -53,6 +53,10 @@ var defaultEnvVars = [
     secretRef: databasePasswordSecretRefName
   }
   {
+    name: 'DATABASE_PORT'
+    value: '3306'
+  }
+  {
     name: 'DATABASE_SERVER_VERSION'
     value: databaseServerVersion
   }
