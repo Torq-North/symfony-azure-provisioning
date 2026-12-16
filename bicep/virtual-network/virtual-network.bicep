@@ -7,6 +7,10 @@ param containerAppsSubnetName string
 @description('Address space to allocate for the Container Apps subnet. Note that a subnet of at least /23 is required, and it must occupied exclusively by the Container Apps Environment and its Apps.')
 param containerAppsSubnetAddressSpace string
 param containerAppsEnvironmentUseWorkloadProfiles bool
+@description('Whether to route the Container Apps subnet\'s outbound traffic through a NAT Gateway with a static public IP. Container Apps supports this only in workload profiles environments, so it is skipped otherwise.')
+param containerAppsSubnetProvisionNatGateway bool
+param containerAppsSubnetNatGatewayName string
+param containerAppsSubnetNatGatewayPublicIpName string
 
 param privateEndpointsSubnetName string
 @description('Address space to allocate for Private Endpoints')
@@ -16,6 +20,17 @@ param provisionServicesVM bool
 param servicesVmSubnetName string
 @description('Address space to allocate for the services VM. Note that a subnet of at least /29 is required.')
 param servicesVmSubnetAddressSpace string
+
+var provisionNatGateway = containerAppsSubnetProvisionNatGateway && containerAppsEnvironmentUseWorkloadProfiles
+
+module natGateway './nat-gateway.bicep' = if (provisionNatGateway) {
+  name: 'nat-gateway'
+  params: {
+    location: location
+    name: containerAppsSubnetNatGatewayName
+    publicIpName: containerAppsSubnetNatGatewayPublicIpName
+  }
+}
 
 resource virtualNetwork 'Microsoft.Network/virtualNetworks@2023-11-01' = {
   name: virtualNetworkName
@@ -48,6 +63,9 @@ resource containerAppsSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-11-
         }
       }
     ]: []
+    natGateway: provisionNatGateway ? {
+      id: natGateway!.outputs.natGatewayId
+    } : null
     serviceEndpoints: [
       {
         service: 'Microsoft.Storage'

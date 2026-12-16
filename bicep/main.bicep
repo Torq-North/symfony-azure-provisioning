@@ -12,6 +12,10 @@ param virtualNetworkContainerAppsSubnetName string = 'container-apps'
 param virtualNetworkContainerAppsSubnetAddressSpace string = '10.0.0.0/23'
 param virtualNetworkPrivateEndpointsSubnetName string = 'private-endpoints'
 param virtualNetworkPrivateEndpointsSubnetAddressSpace string = '10.0.2.0/28'
+// Optional NAT Gateway giving the Container Apps a single static outbound IP (requires workload profiles)
+param virtualNetworkContainerAppsSubnetProvisionNatGateway bool = false
+param virtualNetworkContainerAppsSubnetNatGatewayName string = '${containerAppsEnvironmentName}-nat-gw'
+param virtualNetworkContainerAppsSubnetNatGatewayPublicIpName string = '${virtualNetworkContainerAppsSubnetNatGatewayName}-pip'
 module virtualNetwork 'virtual-network/virtual-network.bicep' = if (fullProvision && virtualNetworkResourceGroupName == resourceGroup().name) {
   name: 'virtual-network'
   params: {
@@ -21,6 +25,9 @@ module virtualNetwork 'virtual-network/virtual-network.bicep' = if (fullProvisio
     containerAppsSubnetName: virtualNetworkContainerAppsSubnetName
     containerAppsSubnetAddressSpace:  virtualNetworkContainerAppsSubnetAddressSpace
     containerAppsEnvironmentUseWorkloadProfiles: containerAppsEnvironmentUseWorkloadProfiles
+    containerAppsSubnetProvisionNatGateway: virtualNetworkContainerAppsSubnetProvisionNatGateway
+    containerAppsSubnetNatGatewayName: virtualNetworkContainerAppsSubnetNatGatewayName
+    containerAppsSubnetNatGatewayPublicIpName: virtualNetworkContainerAppsSubnetNatGatewayPublicIpName
     privateEndpointsSubnetName: virtualNetworkPrivateEndpointsSubnetName
     privateEndpointsSubnetAddressSpace: virtualNetworkPrivateEndpointsSubnetAddressSpace
     // Optional services VM provisioning (see configuration below)
