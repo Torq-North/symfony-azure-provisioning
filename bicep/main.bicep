@@ -16,7 +16,7 @@ param virtualNetworkPrivateEndpointsSubnetAddressSpace string = '10.0.2.0/28'
 param virtualNetworkContainerAppsSubnetProvisionNatGateway bool = false
 param virtualNetworkContainerAppsSubnetNatGatewayName string = '${containerAppsEnvironmentName}-nat-gw'
 param virtualNetworkContainerAppsSubnetNatGatewayPublicIpName string = '${virtualNetworkContainerAppsSubnetNatGatewayName}-pip'
-module virtualNetwork 'virtual-network/virtual-network.bicep' = if (fullProvision && virtualNetworkResourceGroupName == resourceGroup().name) {
+module virtualNetwork 'virtual-network/virtual-network.bicep' = if (virtualNetworkResourceGroupName == resourceGroup().name) {
   name: 'virtual-network'
   params: {
     location: location
